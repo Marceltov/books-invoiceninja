@@ -50,7 +50,7 @@ export function fakeInvoiceNinja() {
   const { fetch, calls } = fakeFetch(async (c) => {
     const company = companyOf(c);
     const path = c.url.replace("https://invoices.test/api/v1", "");
-    if (path === "/companies/current") return Response.json({ data: { id: company === "acme" ? "id-acme" : "id-globex" } });
+    if (path === "/companies/current" && c.method === "POST") return Response.json({ data: { id: company === "acme" ? "id-acme" : "id-globex" } });
     if (path.startsWith("/expenses?filter=")) {
       const filter = decodeURIComponent(path.slice("/expenses?filter=".length).split("&")[0]!);
       return Response.json({ data: state.expenses[company].filter((e) => e.transaction_reference.includes(filter)) });
