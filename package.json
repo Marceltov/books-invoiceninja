@@ -1,6 +1,6 @@
 {
   "name": "books-invoiceninja",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Bookkeeping into Invoice Ninja: Amazon Business e-invoices from the mailbox and the business lines of the ING account from Securo, each into the right company.",
   "private": true,
   "license": "AGPL-3.0-only",

@@ -19,12 +19,13 @@ export function allowed(method: string, path: string, body: unknown): boolean {
   if (method === "GET")
     return (
       body === undefined &&
-      (path === "/companies/current" ||
-        path === "/bank_integrations?per_page=100" ||
+      (path === "/bank_integrations?per_page=100" ||
         /^\/expenses\?filter=[^&/#]+&per_page=\d+$/.test(path) ||
         /^\/invoices\?number=[^&/#]+$/.test(path) ||
         /^\/bank_transactions\?date_range=\d{4}-\d{2}-\d{2},\d{4}-\d{2}-\d{2}&status=active&per_page=\d+$/.test(path))
     );
+  // Invoice Ninja answers the token's company to a POST without a body; it changes nothing.
+  if (method === "POST" && path === "/companies/current") return body === undefined;
   if (method === "POST" && path === "/bank_transactions/match") return oneMatch(body);
   if (method === "POST" && path === "/bank_transactions") return keys(body) === "amount,bank_integration_id,base_type,date,description,participant_name";
   if (method === "POST" && path === "/edocument/upload")
@@ -97,7 +98,7 @@ export async function checkCompany(rt: Runtime, company: CompanyKey): Promise<vo
   const done = checked.get(rt.store) ?? new Set<CompanyKey>();
   checked.set(rt.store, done);
   if (done.has(company)) return;
-  const current = await raw<{ data?: { id?: string } }>(rt, company, "GET", "/companies/current");
+  const current = await raw<{ data?: { id?: string } }>(rt, company, "POST", "/companies/current");
   const expected = companyOf(rt.config, company).companyId;
   if (current.data?.id !== expected) throw new Error(`the Invoice Ninja token for ${company} belongs to company ${current.data?.id ?? "?"}, not ${expected}`);
   done.add(company);
