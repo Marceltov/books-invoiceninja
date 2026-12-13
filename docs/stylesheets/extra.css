@@ -1,0 +1,186 @@
+/* books-invoiceninja: a ledger's green ink on paper, with amber for the one thing that needs a look. */
+:root {
+  --bi-accent: #1f6b52;
+  --bi-second: #b7791f;
+  --bi-ink: #1c2420;
+  --bi-mist: #eef3ef;
+  --bi-line: #d7e0da;
+  --bi-page: #ffffff;
+}
+[data-md-color-scheme="slate"] {
+  --md-hue: 155;
+  --bi-accent: #6cc39d;
+  --bi-second: #e0a43a;
+  --bi-ink: #e3ece6;
+  --bi-mist: #1d2a25;
+  --bi-line: #2c3c35;
+  --bi-page: #141c19;
+  --md-default-bg-color: var(--bi-page);
+}
+
+:root > *,
+[data-md-color-scheme] {
+  --md-primary-fg-color: var(--bi-page);
+  --md-primary-bg-color: var(--bi-ink);
+  --md-accent-fg-color: var(--bi-second);
+  --md-typeset-a-color: var(--bi-accent);
+  --md-default-fg-color: var(--bi-ink);
+  --md-code-bg-color: var(--bi-mist);
+  --md-footer-bg-color: var(--bi-mist);
+  --md-footer-bg-color--dark: var(--bi-mist);
+  --md-footer-fg-color: var(--bi-ink);
+  --md-footer-fg-color--light: var(--bi-ink);
+  --md-footer-fg-color--lighter: var(--bi-accent);
+  --md-mermaid-node-bg-color: var(--bi-mist);
+  --md-mermaid-node-fg-color: var(--bi-accent);
+  --md-mermaid-edge-color: var(--bi-ink);
+  --md-mermaid-label-fg-color: var(--bi-ink);
+  --md-mermaid-label-bg-color: var(--bi-page);
+}
+.md-typeset .md-button {
+  color: var(--bi-accent);
+  border-color: var(--bi-accent);
+}
+
+.md-typeset {
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+.md-header {
+  background: var(--bi-page);
+  color: var(--bi-ink);
+  box-shadow: none;
+  border-bottom: 1px solid var(--bi-line);
+}
+.md-tabs {
+  background: var(--bi-page);
+  color: var(--bi-ink);
+}
+.md-search__form {
+  background: var(--bi-mist);
+}
+.md-nav__link--active,
+.md-nav__link:is(:focus, :hover) {
+  color: var(--bi-accent);
+}
+.md-typeset table:not([class]) th {
+  background: var(--bi-mist);
+}
+.md-typeset .md-button--primary {
+  background: var(--bi-accent);
+  border-color: var(--bi-accent);
+  color: var(--bi-page);
+}
+.md-typeset .md-button:is(:focus, :hover) {
+  background: var(--bi-second);
+  border-color: var(--bi-second);
+  color: var(--bi-page);
+}
+
+/* The home page's cards: each says what a part is and links to the page that explains it. */
+.bi-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+}
+.bi-cards a {
+  display: block;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--bi-line);
+  border-radius: 0.4rem;
+  color: var(--bi-ink);
+}
+.bi-cards a:is(:focus, :hover) {
+  border-color: var(--bi-accent);
+}
+.bi-cards strong {
+  display: block;
+  color: var(--bi-accent);
+}
+
+/* The roadmap's timeline (docs_hooks/roadmap.py): every marker is the accent. */
+.bi-timeline {
+  margin: 1.5rem 0;
+}
+.bi-tl-row {
+  display: grid;
+  grid-template-columns: 6.5rem 1.6rem 1fr;
+  gap: 0 0.6rem;
+}
+.bi-tl-when {
+  text-align: right;
+  font-size: 0.72rem;
+  color: var(--bi-accent);
+  padding-top: 0.75rem;
+}
+.bi-tl-dot {
+  position: relative;
+}
+.bi-tl-dot::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--bi-line);
+}
+.bi-tl-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0.85rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border: 2px solid var(--bi-accent);
+  background: var(--bi-page);
+}
+.bi-now .bi-tl-dot::after {
+  border-width: 3px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--bi-accent) 20%, transparent);
+}
+.bi-done .bi-tl-dot::after {
+  background: var(--bi-accent);
+}
+.bi-tl-card {
+  margin: 0.35rem 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--bi-line);
+  border-radius: 0.4rem;
+}
+.bi-tl-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.bi-ic svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: var(--bi-accent);
+  vertical-align: middle;
+}
+.bi-tl-title {
+  font-weight: 700;
+}
+.bi-tl-links {
+  margin-left: auto;
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+}
+.md-typeset .bi-tl-summary {
+  margin: 0.3rem 0 0;
+}
+@media (max-width: 40em) {
+  .bi-tl-row {
+    grid-template-columns: 1.2rem 1fr;
+  }
+  .bi-tl-when {
+    display: none;
+  }
+}

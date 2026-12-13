@@ -1,0 +1,154 @@
+name: ci
+on:
+  # Every branch, so work in progress is checked before its pull request; images are published from main (:main) and from tags.
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  image:
+    needs: check
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      # A release is exactly what package.json says it is: a tag that names another version builds nothing.
+      - name: The tag matches package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "${GITHUB_REF_NAME#v}" = "$(node -p 'require("./package.json").version')" || { echo "tag $GITHUB_REF_NAME does not match package.json $(node -p 'require("./package.json").version')"; exit 1; }
+      - uses: docker/login-action@v3
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/metadata-action@v6
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=sha
+      # The image is started once before it is pushed: an image that builds but cannot start must never reach a server.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: books-invoiceninja:smoke
+      - name: The image starts and answers
+        run: |
+          docker run -d --name smoke -p 127.0.0.1:8080:8080 -e BOOKS_SECURO_URL=http://securo.invalid:8000 \
+            -e BOOKS_INVOICENINJA_URL=http://invoiceninja.invalid -e BOOKS_COMPANIES=acme -e BOOKS_COMPANY_ACME_NAME=Acme \
+            -e BOOKS_COMPANY_ACME_ID=c -e BOOKS_COMPANY_ACME_PO=AC -e BOOKS_COMPANY_ACME_TAG=t -e BOOKS_BANK_ACCOUNT=Bank \
+            -e BOOKS_START_DATE=2026-01-01 -e BOOKS_IMAP_HOST=imap.invalid -e BOOKS_MAIL_ADDRESS=invoices@example.invalid -e BOOKS_SENDER_NAME=Sender -e BOOKS_SENDER_DKIM_DOMAINS=example.invalid -e BOOKS_SENDER_ROUTE_FIELDS=order -e BOOKS_SENDER_PAYEE=sender \
+            books-invoiceninja:smoke
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8080/health && break; sleep 1; done
+          curl -s http://127.0.0.1:8080/health | grep -q '"status":"ok","configured":{"router":false,"bank-sync":false}'
+          docker logs smoke
+      # Published from main (:main) and from release tags only; other branches are built and started above, not pushed.
+      - uses: docker/build-push-action@v7
+        id: build
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Attached to the image in the registry: what it contains, and how and from which commit it was built.
+          sbom: true
+          provenance: mode=max
+      # The SBOM files of a release (CycloneDX), attached to it by the release job. Written on main too, so a broken step shows before a
+      # tag needs it.
+      - uses: actions/setup-node@v7
+        if: steps.build.outcome == 'success'
+        with:
+          node-version-file: .nvmrc
+      - name: SBOM of the npm dependencies
+        if: steps.build.outcome == 'success'
+        run: |
+          echo "IMAGE=${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          case "$GITHUB_REF" in
+            refs/tags/v*) version="${GITHUB_REF_NAME#v}" ;;
+            *) version="0.0.0-main.sha${GITHUB_SHA::7}" ;;
+          esac
+          echo "SBOM_VERSION=$version" >> "$GITHUB_ENV"
+          mkdir sbom
+          npm version "$version" --no-git-tag-version --allow-same-version
+          # What package-lock.json resolves, without the packages only tests and the build use.
+          npm sbom --package-lock-only --omit dev --sbom-format cyclonedx > "sbom/books-invoiceninja-$version-npm.cdx.json"
+      # What is in the pushed image (linux/amd64), the base's packages included.
+      - name: SBOM of the image
+        if: steps.build.outcome == 'success'
+        uses: anchore/sbom-action@v0
+        with:
+          image: ghcr.io/${{ env.IMAGE }}@${{ steps.build.outputs.digest }}
+          format: cyclonedx-json
+          output-file: sbom/books-invoiceninja-${{ env.SBOM_VERSION }}-image.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+          dependency-snapshot: false
+      - uses: actions/upload-artifact@v7
+        if: steps.build.outcome == 'success'
+        with:
+          name: sbom
+          path: sbom/
+          if-no-files-found: error
+  # The GitHub release, once the image is pushed: its notes are the pull requests merged since the last tag.
+  release:
+    needs: image
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # The SBOM files the image job wrote (CycloneDX): the npm dependencies and the image's contents.
+      - uses: actions/download-artifact@v8
+        with:
+          name: sbom
+          path: sbom
+      - name: Attach the SBOM files
+        run: gh release upload "$GITHUB_REF_NAME" sbom/*.cdx.json --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+  # Dependabot's patch and minor bumps (security updates included) merge once `check` is green; majors wait for a person. This
+  # private repository has no ruleset on GitHub's free plan, so `gh pr merge --auto` would not wait: the job waits for `check` itself.
+  automerge:
+    needs: check
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      - if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr merge --merge "$PR"
+        env:
+          PR: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

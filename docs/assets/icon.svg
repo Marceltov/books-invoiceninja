@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="books-invoiceninja">
+  <!-- A receipt with a torn foot, and a check: booked, once. -->
+  <path d="M5 2.5h14v18.2l-2.33-1.4-2.34 1.4L12 19.3l-2.33 1.4-2.34-1.4L5 20.7z" fill="#1f6b52"/>
+  <path d="M8 6.5h8M8 9.5h5" stroke="#f4efe2" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M8.6 13.6l2.2 2.2 4.6-4.6" fill="none" stroke="#e0a43a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

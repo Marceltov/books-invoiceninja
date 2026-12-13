@@ -1,0 +1,35 @@
+# The roadmap, as data. docs_hooks/roadmap.py (from passageway) renders it as the timeline on the roadmap page.
+#
+# Open entries (status now, next or later) are shown first, in the order of this file, each with a `when` label. Done entries are
+# shown below them, newest date first, each with a `date` and a link to its pull request or release.
+#
+# To finish a step: set `status: done`, replace `when` with `date: YYYY-MM-DD`, add the link to its pull request, and move it to the
+# top of the done entries. `icon` is the name of a Material Design icon (https://pictogrammers.com/library/mdi/).
+
+items:
+  - id: generic
+    status: now
+    when: Now
+    icon: tune-variant
+    title: Settings say how a business runs
+    summary: Any number of companies, the sender as a setting, pushes in English and German; no business's detail in the code or the image.
+    links:
+      - { label: "V7", url: "https://books-invoiceninja.marceltov.de/values/#v7-the-settings-say-how-a-business-runs" }
+
+  - id: public
+    status: next
+    when: Next
+    icon: earth
+    title: Public, from 0.1.0
+    summary: The docs site, the licence and contributor agreement, the security setup, and the first release from tags.
+    links:
+      - { label: "V4", url: "https://books-invoiceninja.marceltov.de/values/#v4-it-runs-where-you-run-it" }
+
+  - id: routing-by-sender
+    status: done
+    date: 2026-12-13
+    icon: email-check-outline
+    title: E-invoices and bank lines booked
+    summary: The router books signed e-invoices by their PO number; the bank sync books tagged lines and the sender's charges, matched when certain.
+    links:
+      - { label: "V1", url: "https://books-invoiceninja.marceltov.de/values/#v1-no-private-line-leaves-home" }

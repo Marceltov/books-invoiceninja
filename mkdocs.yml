@@ -1,0 +1,86 @@
+site_name: books-invoiceninja
+site_description: Books e-invoices from your mailbox and your business bank lines from Securo into Invoice Ninja, and nothing it isn't sure of.
+site_url: https://books-invoiceninja.marceltov.de/
+repo_url: https://github.com/Marceltov/books-invoiceninja
+repo_name: Marceltov/books-invoiceninja
+edit_uri: edit/main/docs/
+copyright: books-invoiceninja is licensed under the AGPL-3.0.
+# Working notes never go in.
+exclude_docs: |
+  superpowers/
+
+theme:
+  name: material
+  logo: assets/icon.svg
+  favicon: assets/icon.svg
+  font:
+    text: Atkinson Hyperlegible Next
+    code: Atkinson Hyperlegible Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+  features:
+    - navigation.instant
+    - navigation.footer
+    - navigation.top
+    - navigation.sections
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+hooks:
+  - docs_hooks/roadmap.py
+
+nav:
+  - Home: index.md
+  - What books-invoiceninja stands for: values.md
+  - Start:
+      - Setting it up: start/setup.md
+  - Guides:
+      - How it decides: guides/how-it-decides.md
+  - Reference:
+      - Settings: reference/settings.md
+  - Contributing:
+      - Development: contributing/development.md
+      - Where books-invoiceninja is going: roadmap.md
+  - Decisions:
+      - One self-hosted service: adr/0001-one-self-hosted-service-books-into-invoice-ninja.md
+      - E-invoices through the API upload: adr/0002-e-invoices-through-the-api-upload-routed-by-po-number.md
+      - Only mail the sender signed: adr/0003-only-mail-to-one-address-signed-by-the-sender.md
+      - Securo's tags say what is business: adr/0004-securo-tags-say-what-is-business.md
+      - Only what is certain is matched: adr/0005-only-what-is-certain-is-matched.md
