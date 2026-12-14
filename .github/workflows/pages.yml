@@ -23,7 +23,7 @@ jobs:
       - uses: astral-sh/setup-uv@v7
       # mkdocs<2: Material 9 isn't compatible with MkDocs 2.0.
       - run: uvx --with mkdocs-material==9.7.7 --with 'mkdocs<2' mkdocs build --strict
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
@@ -40,4 +40,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
